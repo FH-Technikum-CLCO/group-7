@@ -1,4 +1,3 @@
-
 # Terraform
 **/.terraform/*
 *.tfstate
@@ -7,25 +6,28 @@ crash.log
 crash.*.log
 *.tfplan
 tfplan
-plan.out
-plan.txt
-
 override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
+.terraformrc
+terraform.rc
+
+# Variable files usually hold secrets; commit *.tfvars.example instead
 *.tfvars
 *.tfvars.json
-!terraform.tfvars.example
+!*.tfvars.example
 
-# TFLint plugin cache
-.tflint.d/
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+*.pfx
 
-# OS / editor
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-
-# Private notes (IDs, assignment checklist, team-only info) - never commit
-local/
