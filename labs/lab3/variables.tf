@@ -24,3 +24,9 @@ variable "tags" {
     lab    = "3"
   }
 }
+
+variable "python_version" {
+  description = "Python version of the function app (must be supported by Flex Consumption)."
+  type        = string
+  default     = "3.13"
+}

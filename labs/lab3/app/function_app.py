@@ -1,0 +1,13 @@
+import json
+import azure.functions as func
+
+app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
+
+
+@app.route(route="health", methods=["GET"])
+def health(req: func.HttpRequest) -> func.HttpResponse:
+    """Simple check that the function app is deployed and running."""
+    return func.HttpResponse(
+        json.dumps({"status": "ok", "service": "receipt-scanner"}),
+        mimetype="application/json",
+    )

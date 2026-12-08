@@ -24,6 +24,20 @@ terraform {
 
 provider "azurerm" {
   features {}
-  # Let Terraform register what Lab 3 needs (Web, CognitiveServices, DocumentDB ...).
-  resource_provider_registrations = "core"
+
+  # Talk to storage with Entra ID instead of access keys
+  # (needed because the function storage has keys disabled)
+
+  storage_use_azuread = true
+
+  resource_provider_registrations = "none"
+  resource_providers_to_register = [
+    "Microsoft.Storage",             # storage accounts (website, photos, function package)
+    "Microsoft.Web",                 # function app and its plan
+    "Microsoft.Insights",            # application insights
+    "Microsoft.OperationalInsights", # log analytics workspace
+    "Microsoft.CognitiveServices",   # document intelligence
+    "Microsoft.DocumentDB",          # cosmos db
+    "Microsoft.EventGrid",           # blob upload event -> function
+  ]
 }
