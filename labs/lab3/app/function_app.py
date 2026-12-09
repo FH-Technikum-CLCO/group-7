@@ -14,3 +14,6 @@ def health(req: func.HttpRequest) -> func.HttpResponse:
 
 from receipts_list import bp as receipts_list_bp  # noqa: E402
 app.register_functions(receipts_list_bp)
+
+from receipts_upload import bp as receipts_upload_bp  # noqa: E402
+app.register_functions(receipts_upload_bp)
