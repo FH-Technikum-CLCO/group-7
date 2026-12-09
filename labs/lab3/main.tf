@@ -142,6 +142,10 @@ resource "azurerm_function_app_flex_consumption" "func" {
     COSMOS_ENDPOINT  = azurerm_cosmosdb_account.main.endpoint
     COSMOS_DATABASE  = azurerm_cosmosdb_sql_database.receipts.name
     COSMOS_CONTAINER = azurerm_cosmosdb_sql_container.items.name
+
+    PHOTOS_ACCOUNT_URL = azurerm_storage_account.photos.primary_blob_endpoint
+    PHOTOS_CONTAINER   = azurerm_storage_container.photos.name
+    DOCINTEL_ENDPOINT  = azurerm_cognitive_account.docintel.endpoint
   }
 
   site_config {
