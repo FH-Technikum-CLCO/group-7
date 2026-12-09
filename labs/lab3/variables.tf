@@ -30,3 +30,14 @@ variable "python_version" {
   type        = string
   default     = "3.13"
 }
+
+variable "cosmos_location" {
+  description = "Region for Cosmos DB (Austria East does not allow regular accounts for this subscription)."
+  type        = string
+  default     = "germanywestcentral"
+
+  validation {
+    condition     = contains(["germanywestcentral", "switzerlandnorth", "norwayeast", "polandcentral"], var.cosmos_location)
+    error_message = "Must be an allowed region where the subscription can create Cosmos DB accounts."
+  }
+}

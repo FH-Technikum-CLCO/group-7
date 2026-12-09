@@ -138,6 +138,10 @@ resource "azurerm_function_app_flex_consumption" "func" {
   app_settings = {
     # Host storage via identity: only the account name, no connection string.
     AzureWebJobsStorage__accountName = azurerm_storage_account.func.name
+
+    COSMOS_ENDPOINT  = azurerm_cosmosdb_account.main.endpoint
+    COSMOS_DATABASE  = azurerm_cosmosdb_sql_database.receipts.name
+    COSMOS_CONTAINER = azurerm_cosmosdb_sql_container.items.name
   }
 
   site_config {
