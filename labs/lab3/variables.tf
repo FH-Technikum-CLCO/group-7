@@ -41,3 +41,14 @@ variable "cosmos_location" {
     error_message = "Must be an allowed region where the subscription can create Cosmos DB accounts."
   }
 }
+
+variable "docintel_location" {
+  description = "Region for Document Intelligence (not offered in Austria East)."
+  type        = string
+  default     = "germanywestcentral"
+
+  validation {
+    condition     = contains(["germanywestcentral", "switzerlandnorth", "norwayeast"], var.docintel_location)
+    error_message = "Must be an allowed region that offers Document Intelligence."
+  }
+}
