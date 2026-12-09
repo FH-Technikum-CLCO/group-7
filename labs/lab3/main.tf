@@ -43,13 +43,20 @@ resource "azurerm_role_assignment" "deployer_web" {
   # the pipeline may only assign roles to service principals.
   principal_type = "ServicePrincipal"
 }
+# Render the page with the real function URL (no hard-coded URLs in the HTML).
+locals {
+  index_html = templatefile("${path.module}/web/index.html.tftpl", {
+    api_base = "https://${azurerm_function_app_flex_consumption.func.default_hostname}/api"
+  })
+}
+
 resource "azurerm_storage_blob" "index" {
   name                 = "index.html"
   storage_container_id = "${azurerm_storage_account.web.id}/blobServices/default/containers/$web"
   type                 = "Block"
   content_type         = "text/html; charset=utf-8"
-  source               = "${path.module}/web/index.html"
-  content_md5          = filemd5("${path.module}/web/index.html")
+  source_content       = local.index_html
+  content_md5          = md5(local.index_html)
 
   depends_on = [
     azurerm_storage_account_static_website.web,
@@ -150,6 +157,11 @@ resource "azurerm_function_app_flex_consumption" "func" {
 
   site_config {
     application_insights_connection_string = azurerm_application_insights.main.connection_string
+
+    # Only our own website may call the API from a browser.
+    cors {
+      allowed_origins = [trimsuffix(azurerm_storage_account.web.primary_web_endpoint, "/")]
+    }
   }
 
   tags = var.tags

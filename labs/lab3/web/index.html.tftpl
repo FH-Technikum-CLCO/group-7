@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group 7 · Receipt Scanner</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 1rem; background: #f6f7f9; color: #1d2330; }
+    h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+    .sub, .meta { color: #5b6475; }
+    .sub { margin-top: 0; }
+    .meta { font-size: .85rem; margin-top: .25rem; }
+    .card { background: #fff; border-radius: 12px; padding: 1rem; margin: 1rem 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    label.btn { display: block; text-align: center; background: #2f5bea; color: #fff; padding: .9rem; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    input[type=file] { display: none; }
+    #status { margin-top: .75rem; min-height: 1.2em; color: #5b6475; }
+    .receipt summary { display: flex; justify-content: space-between; cursor: pointer; font-weight: 600; list-style: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: .5rem; font-size: .9rem; }
+    td { padding: .2rem 0; border-bottom: 1px solid #eee; }
+    td.p { text-align: right; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <h1>Receipt Scanner</h1>
+  <p class="sub">Group 7 · Cloud Computing Lab 3</p>
+
+  <div class="card">
+    <label class="btn" for="photo">📷 Beleg fotografieren / hochladen</label>
+    <input id="photo" type="file" accept="image/*" capture="environment">
+    <div id="status"></div>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    // Inserted by Terraform (templatefile), so no URL is hard-coded.
+    const API = "${api_base}";
+
+    const statusEl = document.getElementById("status");
+    function setStatus(text) { statusEl.textContent = text; }
+    function money(n) { return n == null ? "–" : n.toFixed(2).replace(".", ",") + " €"; }
+    function esc(s) { const d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+
+    async function loadReceipts() {
+      const res = await fetch(API + "/receipts");
+      const data = await res.json();
+      const list = document.getElementById("list");
+      if (!data.length) { list.innerHTML = '<p class="meta">Noch keine Belege.</p>'; return; }
+      list.innerHTML = data.map(function (r) {
+        const items = r.items || [];
+        const rows = items.map(function (i) {
+          return "<tr><td>" + esc(i.description) + "</td><td class='p'>" + money(i.price) + "</td></tr>";
+        }).join("");
+        return "<details class='card receipt'>"
+          + "<summary><span>" + esc(r.merchant || "Unbekannt") + "</span><span>" + money(r.total) + "</span></summary>"
+          + "<div class='meta'>" + (r.date ? esc(r.date) : "Datum nicht erkannt") + " · " + items.length + " Positionen</div>"
+          + "<table>" + rows + "</table></details>";
+      }).join("");
+    }
+
+    document.getElementById("photo").addEventListener("change", async function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        setStatus("1/3 Upload-Link holen …");
+        const up = await (await fetch(API + "/upload-url")).json();
+
+        setStatus("2/3 Foto hochladen …");
+        const put = await fetch(up.uploadUrl, {
+          method: "PUT",
+          headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": file.type || "image/jpeg" },
+          body: file
+        });
+        if (!put.ok) throw new Error("Upload fehlgeschlagen (" + put.status + ")");
+
+        setStatus("3/3 Beleg wird ausgelesen …");
+        const pr = await fetch(API + "/process", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ blobName: up.blobName })
+        });
+        if (!pr.ok) throw new Error("Verarbeitung fehlgeschlagen (" + pr.status + ")");
+
+        const r = await pr.json();
+        setStatus("✅ " + (r.merchant || "Beleg") + " · " + money(r.total));
+        await loadReceipts();
+      } catch (err) {
+        setStatus("❌ " + err.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    loadReceipts();
+  </script>
+</body>
+</html>
