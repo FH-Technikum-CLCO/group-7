@@ -30,6 +30,16 @@ resource "azurerm_storage_account_static_website" "web" {
   error_404_document = "index.html"
 }
 
+# Who is running Terraform right now (the pipeline identity in CI).
+data "azurerm_client_config" "current" {}
+
+# Uploading index.html is a data-plane call. With Entra ID auth
+# (storage_use_azuread = true) the caller needs a data role on this account.
+resource "azurerm_role_assignment" "deployer_web" {
+  scope                = azurerm_storage_account.web.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
 resource "azurerm_storage_blob" "index" {
   name                 = "index.html"
   storage_container_id = "${azurerm_storage_account.web.id}/blobServices/default/containers/$web"
@@ -38,7 +48,10 @@ resource "azurerm_storage_blob" "index" {
   source               = "${path.module}/web/index.html"
   content_md5          = filemd5("${path.module}/web/index.html")
 
-  depends_on = [azurerm_storage_account_static_website.web]
+  depends_on = [
+    azurerm_storage_account_static_website.web,
+    azurerm_role_assignment.deployer_web,
+  ]
 }
 
 # --- Monitoring -----------------------------------------------------------
