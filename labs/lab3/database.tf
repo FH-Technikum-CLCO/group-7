@@ -10,7 +10,7 @@ resource "azurerm_cosmosdb_account" "main" {
   offer_type          = "Standard"
   kind                = "GlobalDocumentDB"
 
-  local_authentication_disabled = true
+local_authentication_enabled = false
 
   capabilities {
     name = "EnableServerless"
