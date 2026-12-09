@@ -64,6 +64,30 @@ resource "azurerm_storage_blob" "index" {
   ]
 }
 
+# Static assets: uploaded as they are (no templating).
+locals {
+  static_files = {
+    "styles.css" = "text/css; charset=utf-8"
+    "app.js"     = "text/javascript; charset=utf-8"
+  }
+}
+
+resource "azurerm_storage_blob" "static" {
+  for_each = local.static_files
+
+  name                 = each.key
+  storage_container_id = "${azurerm_storage_account.web.id}/blobServices/default/containers/$web"
+  type                 = "Block"
+  content_type         = each.value
+  source               = "${path.module}/web/${each.key}"
+  content_md5          = filemd5("${path.module}/web/${each.key}")
+
+  depends_on = [
+    azurerm_storage_account_static_website.web,
+    azurerm_role_assignment.deployer_web,
+  ]
+}
+
 # --- Monitoring -----------------------------------------------------------
 
 # Log Analytics stores the logs; Application Insights shows requests,
