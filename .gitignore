@@ -31,3 +31,4 @@ terraform.rc
 .idea/
 .DS_Store
 Thumbs.db
+labs/lab3/web/preview.html
