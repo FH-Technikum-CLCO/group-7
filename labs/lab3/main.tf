@@ -39,6 +39,9 @@ resource "azurerm_role_assignment" "deployer_web" {
   scope                = azurerm_storage_account.web.id
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = data.azurerm_client_config.current.object_id
+  # Required by the ABAC condition on the pipeline's RBAC Administrator role:
+  # the pipeline may only assign roles to service principals.
+  principal_type = "ServicePrincipal"
 }
 resource "azurerm_storage_blob" "index" {
   name                 = "index.html"
