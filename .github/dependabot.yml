@@ -1,0 +1,12 @@
+# Lab 4: Dependabot opens pull requests for outdated or vulnerable dependencies
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/labs/lab3/app"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
