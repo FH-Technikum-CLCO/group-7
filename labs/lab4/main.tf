@@ -74,4 +74,11 @@ resource "azurerm_subscription_policy_assignment" "mcsb" {
   display_name         = "G7: Microsoft cloud security benchmark (audit)"
   subscription_id      = data.azurerm_subscription.current.id
   policy_definition_id = data.azurerm_policy_set_definition.mcsb.id
+  location             = "germanywestcentral"
+
+  # Required because the initiative contains DeployIfNotExists policies.
+  # We don't run remediation, so the identity gets no roles.
+  identity {
+    type = "SystemAssigned"
+  }
 }
