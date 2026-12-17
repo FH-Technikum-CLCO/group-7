@@ -1,0 +1,43 @@
+name: Security scan (Checkov)
+
+# Lab 4: scans all Terraform in labs/ for misconfigurations.
+# Checkov is installed as a pinned Python package instead of a
+# third-party GitHub Action. Findings are reported, not blocking (--soft-fail).
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/**"
+      - ".github/workflows/security.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/**"
+      - ".github/workflows/security.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checkov:
+    name: Checkov
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Checkov (pinned version)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet "checkov==3.4.15"
+
+      - name: Scan Terraform
+        run: |
+          set -o pipefail
+          .venv/bin/checkov -d labs --framework terraform --compact --quiet --soft-fail | tee checkov.txt
+          {
+            echo "### Checkov · labs/"
+            echo '```'
+            grep -E '^(Passed checks|Check:|.*FAILED for resource)' checkov.txt | head -150
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

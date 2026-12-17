@@ -13,15 +13,18 @@ resource "azurerm_resource_group" "lab3" {
 
 # Frontend: static website 
 
+# Checkov CKV_AZURE_59 / CKV2_AZURE_47: no anonymous blob access.
+# The static website ($web) is still served through the web endpoint.
 resource "azurerm_storage_account" "web" {
-  name                     = "st${var.prefix}web${random_string.suffix.result}"
-  resource_group_name      = azurerm_resource_group.lab3.name
-  location                 = azurerm_resource_group.lab3.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  account_kind             = "StorageV2"
-  min_tls_version          = "TLS1_2"
-  tags                     = var.tags
+  name                            = "st${var.prefix}web${random_string.suffix.result}"
+  resource_group_name             = azurerm_resource_group.lab3.name
+  location                        = azurerm_resource_group.lab3.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  account_kind                    = "StorageV2"
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+  tags                            = var.tags
 }
 
 resource "azurerm_storage_account_static_website" "web" {
